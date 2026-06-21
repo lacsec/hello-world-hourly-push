@@ -1,0 +1,23 @@
+name: Hourly Hello World Push
+
+on:
+  schedule:
+    # 毎時 0 分に実行（UTC）
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+env:
+  # ここを自分だけの一意なトピック名に変更してください
+  NTFY_TOPIC: hello-world-hourly-sample
+
+jobs:
+  send-notification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send "Hello World" push notification
+        run: |
+          curl -fsS \
+            -H "Title: Hourly Hello" \
+            -H "Priority: default" \
+            -d "Hello World" \
+            "https://ntfy.sh/${NTFY_TOPIC}"
