@@ -1,44 +1,57 @@
 # Hello World Hourly Push Notification
 
-GitHub Actions を使って 1 時間に 1 回、プッシュ通知に "Hello World" を送信するサンプルリポジトリです。
+GitHub Actions を使って 1 時間に 1 回、スマホのプッシュ通知に "Hello World" を送信するサンプルリポジトリです。
 
 ## 仕組み
 
 - `.github/workflows/hourly-hello-world.yml` で 1 時間ごと（毎時 0 分）にワークフローを実行
-- [ntfy.sh](https://ntfy.sh/) を使って無料でプッシュ通知を送信
-- スマホに ntfy アプリをインストールしてトピックを購読すれば、毎時通知が届きます
+- [Pushover](https://pushover.net/) を使って iOS / Android 端末にプッシュ通知を送信
+- 送信内容は GitHub Secrets に保存した Pushover API トークンとユーザーキーを使って認証
+
+## 必要なもの
+
+- GitHub アカウント
+- Pushover アカウント（アプリ購入が必要: iOS/Android 共通でライセンス購入）
+- Pushover アプリのインストール済みスマートフォン
 
 ## 使い方
 
-### 1. トピック名を変更する
+### 1. Pushover の設定
 
-`.github/workflows/hourly-hello-world.yml` 内の `NTFY_TOPIC` を、自分だけの一意な名前に変更してください。
+1. [Pushover](https://pushover.net/) にログインまたはアカウント作成
+2. ダッシュボードから **User Key** を確認（英数字の文字列）
+3. [Create an Application/API Token](https://pushover.net/apps/build) から新しいアプリケーションを作成し、**API Token/Key** を取得
 
-```yaml
-env:
-  NTFY_TOPIC: your-unique-topic-name
+### 2. GitHub Secrets に設定
+
+GitHub リポジトリの **Settings** → **Secrets and variables** → **Actions** → **New repository secret** から、以下 2 つを登録：
+
+| Secret 名 | 値 |
+| --- | --- |
+| `PUSHOVER_APP_TOKEN` | Pushover の Application/API Token |
+| `PUSHOVER_USER_KEY` | Pushover の User Key |
+
+### 3. ワークフローを有効化
+
+GitHub リポジトリの **Actions** タブから "Hourly Hello World Pushover" ワークフローを有効化してください。初回は手動実行して動作確認できます。
+
+## ローカルでの開発・プッシュ
+
+```bash
+git add -A
+git commit -m "Update workflow"
+git push origin main
 ```
 
-トピック名が他人と重なると、相手の通知が流れてきたり、自分の通知が相手に届いたりする可能性があります。ランダムな文字列を使うことをおすすめします。
+## 注意点
 
-### 2. ntfy アプリで購読する
-
-- Android / iOS 用の ntfy アプリをインストール
-- アプリ内で上記のトピック名を購読
-
-### 3. ワークフローを有効化する
-
-GitHub リポジトリの **Actions** タブから "Hourly Hello World Push" ワークフローを有効化してください。初回は手動実行して動作確認できます。
-
-## セキュリティに関する注意
-
-ntfy.sh の無料版はトピック名だけで保護されます。プライベートな通知が必要な場合は、以下のいずれかを検討してください。
-
-- ntfy.sh の有料プランでアクセス制御を設定
-- Pushover、Pushbullet、Telegram Bot などを利用
-- GitHub Secrets にトークンを保存して認証付きサービスを利用
+- UTC ベースのため、日本時間では毎時 9 分〜数十分ずれることがあります（GitHub Actions の遅延込み）
+- 60 日間リポジトリにアクティビティがないと、スケジュール実行が一時停止されます（パブリックリポジトリでも同様）
+- Pushover は無料トライアル後、iOS/Android アプリの購入が必要です
+- Secrets をソースコードに直接書き込まないように注意してください
 
 ## 参考
 
-- [ntfy.sh](https://ntfy.sh/)
+- [Pushover API](https://pushover.net/api)
 - [GitHub Actions ワークフロー構文](https://docs.github.com/ja/actions/writing-workflows/workflow-syntax-for-github-actions)
+- [GitHub Encrypted Secrets](https://docs.github.com/ja/actions/security-guides/using-secrets-in-github-actions)

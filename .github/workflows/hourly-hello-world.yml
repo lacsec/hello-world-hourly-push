@@ -1,4 +1,4 @@
-name: Hourly Hello World Push
+name: Hourly Hello World Pushover
 
 on:
   schedule:
@@ -6,18 +6,15 @@ on:
     - cron: '0 * * * *'
   workflow_dispatch:
 
-env:
-  # ここを自分だけの一意なトピック名に変更してください
-  NTFY_TOPIC: hello-world-hourly-sample
-
 jobs:
   send-notification:
     runs-on: ubuntu-latest
     steps:
-      - name: Send "Hello World" push notification
+      - name: Send "Hello World" push notification via Pushover
         run: |
           curl -fsS \
-            -H "Title: Hourly Hello" \
-            -H "Priority: default" \
-            -d "Hello World" \
-            "https://ntfy.sh/${NTFY_TOPIC}"
+            --form-string "token=${{ secrets.PUSHOVER_APP_TOKEN }}" \
+            --form-string "user=${{ secrets.PUSHOVER_USER_KEY }}" \
+            --form-string "title=Hourly Hello" \
+            --form-string "message=Hello World" \
+            https://api.pushover.net/1/messages.json
